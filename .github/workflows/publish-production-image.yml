@@ -1,0 +1,50 @@
+name: Publish production container
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: mcda-production-image
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: ghcr.io/mcrspthailand-alt/mcda-nextjs-v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exclude local secrets from Docker build context
+        run: |
+          printf '\n.env\n.env.*\n**/.env\n**/.env.*\n.npmrc\n**/.npmrc\n' >> .dockerignore
+      - name: Build immutable image
+        run: docker build --pull --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t "$IMAGE:$GITHUB_SHA" .
+      - name: Smoke test exact image
+        env:
+          AUTH_SECRET: ci-only-placeholder-secret-not-for-production
+          AMS_SERVICE_CODE: mcda-ci-smoke
+        run: |
+          docker run -d --name mcda-image-smoke -p 127.0.0.1:3000:3000 -e AUTH_SECRET -e AMS_SERVICE_CODE "$IMAGE:$GITHUB_SHA"
+          trap 'docker rm -f mcda-image-smoke' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              echo "Container health passed"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs mcda-image-smoke
+          exit 1
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish commit-tagged image
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+          echo "Image: $IMAGE:$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
