@@ -49,6 +49,9 @@ function injectMembershipAccessGuard(source: string) {
     'analysis authorization hook',
   );
 
+  patched = replaceRequired(patched, 'function invalidateResults(){', "function invalidateResults(){\n    globalThis.dispatchEvent(new CustomEvent('mcda-landscape-snapshot',{detail:null}));", 'landscape invalidation');
+  patched = replaceRequired(patched, 'isGenerating=true;startGenerationProgress();', "globalThis.dispatchEvent(new CustomEvent('mcda-landscape-snapshot',{detail:null})); const landscapeInput=JSON.stringify(state); const landscapeModels=selectedModelList().slice(); isGenerating=true;startGenerationProgress();", 'landscape start');
+  patched = replaceRequired(patched, 'completeGenerationProgress();if(scrollToResults)', "completeGenerationProgress();if(JSON.stringify(state)===landscapeInput){globalThis.dispatchEvent(new CustomEvent('mcda-landscape-snapshot',{detail:{criteria:state.criteria.map(c=>({name:c.name,weight:Number(c.weight),type:c.type})),alternatives:state.alternatives.map(a=>({id:a.id,name:a.name,values:a.values.map(Number)})),models:Object.fromEntries(landscapeModels.filter(m=>lastModelResults[m]).map(m=>[m,lastModelResults[m].map(r=>({id:r.id,score:modelScore(m,r),rank:r.rank}))])),v:vikorV,lambda:waspasLambda}}));}if(scrollToResults)", 'landscape result');
   return patched;
 }
 
