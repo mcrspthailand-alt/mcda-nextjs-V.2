@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import McdaApp from '@/components/McdaApp';
 import McdaHome from '@/components/McdaHome';
+import PerformanceLandscape from '@/components/PerformanceLandscape';
 import SampleGallery from '@/components/SampleGallery';
 import { subscribeToMainTab, type MainTab } from '@/lib/main-tab-navigation';
 
@@ -12,21 +13,21 @@ export default function MainTabs() {
 
   useEffect(() => subscribeToMainTab(window, (nextTab) => {
     setActiveTab(nextTab);
-    if (nextTab === 'analysis') setAnalysisMounted(true);
+    if (nextTab === 'analysis' || nextTab === 'landscape') setAnalysisMounted(true);
   }), []);
 
   useEffect(() => {
     document.title = activeTab === 'analysis'
       ? 'MCDA Analysis'
-      : activeTab === 'sample'
+      : activeTab === 'landscape' ? '3D Performance Landscape | MCDA Analysis' : activeTab === 'sample'
         ? 'Sample | MCDA Analysis'
         : 'หน้าหลัก | MCDA Analysis';
   }, [activeTab]);
 
   function selectTab(tab: MainTab) {
-    if (tab === 'analysis') setAnalysisMounted(true);
+    if (tab === 'analysis' || tab === 'landscape') setAnalysisMounted(true);
     setActiveTab(tab);
-    const hash = tab === 'analysis' ? '#analysis' : tab === 'sample' ? '#sample' : '#home';
+    const hash = tab === 'analysis' ? '#analysis' : tab === 'landscape' ? '#landscape' : tab === 'sample' ? '#sample' : '#home';
     // Next copies its own history metadata and synchronizes the canonical URL.
     // Passing __NA back would bypass that synchronization.
     window.history.replaceState(null, '', hash);
@@ -59,6 +60,7 @@ export default function MainTabs() {
           >
             MCDA Analysis
           </button>
+          <button id="main-tab-landscape" type="button" role="tab" aria-controls="landscape" aria-selected={activeTab === 'landscape'} onClick={() => selectTab('landscape')} style={{...styles.tabButton,...(activeTab === 'landscape' ? styles.activeTab : {})}}>3D Performance Landscape</button>
           <button
             id="main-tab-sample"
             type="button"
@@ -93,6 +95,9 @@ export default function MainTabs() {
         </section>
       ) : null}
 
+      <section id="landscape" role="tabpanel" aria-label="3D Performance Landscape" style={{display:activeTab === 'landscape'?'block':'none'}}>
+        <PerformanceLandscape active={activeTab === 'landscape'} />
+      </section>
       <section
         id="sample"
         role="tabpanel"
@@ -118,6 +123,7 @@ const styles: Record<string, CSSProperties> = {
   },
   tabBar: {
     display: 'inline-flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     padding: 5,

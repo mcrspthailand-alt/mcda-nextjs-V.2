@@ -1,7 +1,7 @@
-export type MainTab = 'home' | 'analysis' | 'sample';
+export type MainTab = 'home' | 'analysis' | 'landscape' | 'sample';
 
 export function tabFromHash(hash: string): MainTab {
-  return hash === '#analysis' ? 'analysis' : hash === '#sample' ? 'sample' : 'home';
+  return hash === '#analysis' ? 'analysis' : hash === '#landscape' ? 'landscape' : hash === '#sample' ? 'sample' : 'home';
 }
 
 // Next.js uses the History API, which does not emit hashchange. Keep one
