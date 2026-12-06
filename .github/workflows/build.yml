@@ -82,6 +82,9 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.55.1
           npx playwright install --with-deps chromium
 
+      - name: Landscape score parity browser regression
+        run: node --experimental-strip-types tests/landscape-browser.mjs
+
       - name: Navigation browser regression
         run: node --experimental-strip-types tests/navigation-browser.mjs
 
