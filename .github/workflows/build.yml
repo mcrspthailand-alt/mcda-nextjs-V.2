@@ -10,7 +10,7 @@ jobs:
   # Keep existing billing failures visible without preventing independent
   # build/navigation diagnostics. This job is not allowed to fail silently.
   billing-regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       AUTH_SECRET: ci-only-placeholder-secret-not-for-production
       AMS_SERVICE_CODE: mcda-ci-smoke
@@ -27,7 +27,7 @@ jobs:
         run: node --experimental-strip-types --test tests/checkout-errors.test.mjs tests/ams-gateway-errors.test.mjs tests/ams-relay.test.mjs tests/fresh-checkout.test.mjs tests/fresh-checkout-http.test.mjs tests/membership-config.test.mjs tests/billing-prices.test.mjs tests/slip-price-channel.test.mjs
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       # Public fixture values for the disposable CI container; never production credentials.
       AUTH_SECRET: ci-only-placeholder-secret-not-for-production
