@@ -26,7 +26,7 @@ export default function PerformanceLandscape({active}:{active:boolean}){
  const [p,q]=ed(r);return ((sp>1e-15?p/sp:1)+(sn>1e-15?1-q/sn:1))/2};
  const perf=(s:number)=>method==='vikor'?1-s:s;
  const ix=axes[0],iy=axes[1],valid=ix!==iy&&ix<n&&iy<n;if(!valid)return null;
- const varying=C.map((_,j)=>j).filter(j=>range[j]>1e-15),levels=C.map((_,j)=>range[j]>1e-15?5:1),total=levels.reduce((p,x)=>p*x,1),rest=C.map((_,j)=>j).filter(j=>j!==ix&&j!==iy),contexts=rest.reduce((p,j)=>p*levels[j],1),limit=250000, samples=Math.min(contexts,Math.floor(limit/25));
+ const varying=C.map((_,j)=>j).filter(j=>range[j]>1e-15),levels=C.map((_,j)=>range[j]>1e-15?5:1),total=levels.reduce<number>((p,x)=>p*x,1),rest=C.map((_,j)=>j).filter(j=>j!==ix&&j!==iy),contexts=rest.reduce((p,j)=>p*levels[j],1),limit=250000, samples=Math.min(contexts,Math.floor(limit/25));
  const grid=Array.from({length:5},(_,i)=>Array.from({length:5},(_,k)=>{let acc=0;for(let t=0;t<samples;t++){const r=avg.slice();r[ix]=lin(lo[ix],hi[ix],i/4);r[iy]=lin(lo[iy],hi[iy],k/4);let idx=Math.floor(t*contexts/samples);for(const j of rest){r[j]=lin(lo[j],hi[j],levels[j]===1?0:(idx%5)/4);idx=Math.floor(idx/levels[j]);}acc+=perf(calc(r));}return acc/samples;}));
  const byId=new Map(data.models[method].map(r=>[r.id,r]));const points=A.flatMap(a=>{const r=byId.get(a.id);return r&&Number.isFinite(r.score)?[{name:a.name,x:range[ix]? (a.values[ix]-lo[ix])/range[ix]:0,y:range[iy]?(a.values[iy]-lo[iy])/range[iy]:0,s:perf(r.score),raw:r.score,rank:r.rank}]:[]}).sort((a,b)=>a.rank-b.rank);
  const vals=grid.flat().concat(points.map(p=>p.s)),min=Math.min(...vals),max=Math.max(...vals);return {grid,points,min,max,total,contexts,samples,varying,constant:range[ix]===0||range[iy]===0};
